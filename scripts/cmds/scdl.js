@@ -1,5 +1,5 @@
 const axios = require("axios");
-const { inlineKeyboard } = require("../../utils.js");
+const { inlineKeyboard, randomString } = require("../../utils.js");
 
 function apiBase() {
 	return String(global.TeleBot.config?.externalApis?.samirAiApiUrl || "https://api.samirbadaila.com.np/api").replace(/\/$/, "");
@@ -41,7 +41,7 @@ module.exports = {
 	config: {
 		name: "scdl",
 		aliases: ["soundclouddl"],
-		version: "2.0",
+		version: "2.1",
 		author: "TeleBot-V3",
 		countDown: 10,
 		role: 0,
@@ -56,7 +56,9 @@ module.exports = {
 		const progressID = progress?.message_id ?? progress?.messageID;
 		const editProgress = async (text, opts) => {
 			if (progressID && api?.editMessageText) {
-				try { return await api.editMessageText(event.threadID, progressID, text, opts?.reply_markup ? { reply_markup: opts.reply_markup } : {}); }
+				try {
+					return await api.editMessageText(event.threadID, progressID, text, opts?.reply_markup ? { reply_markup: opts.reply_markup } : {});
+				}
 				catch { }
 			}
 			if (progressID) {
@@ -86,6 +88,8 @@ module.exports = {
 			if (Array.isArray(track.formats) && track.formats.length)
 				captionLines.push(getLang("formats", track.formats.filter(Boolean).join(", ")));
 			if (track.has320Kbps) captionLines.push(getLang("kbps320"));
+			// Add clickable download hyperlink in Markdown format: [Download](url)
+			if (mediaUrl) captionLines.push(`[📥 Download](${mediaUrl})`);
 			if (track.originalUrl) captionLines.push(`🔗 ${track.originalUrl}`);
 			const caption = captionLines.join("\n");
 
@@ -93,7 +97,6 @@ module.exports = {
 			if (mediaUrl) rows.push([{ text: getLang("btnDownload"), url: mediaUrl }]);
 			if (track.originalUrl) rows.push([{ text: getLang("btnOpenSource"), url: track.originalUrl }]);
 			const keyboard = rows.length ? inlineKeyboard(rows) : undefined;
-			const durationSeconds = track.durationMs ? Math.round(Number(track.durationMs) / 1000) : undefined;
 
 			if (!mediaUrl) {
 				await editProgress(`${getLang("noMedia")}\n\n${caption}`, keyboard ? { reply_markup: keyboard } : undefined);
@@ -108,10 +111,11 @@ module.exports = {
 						url: mediaUrl,
 						title: track.title || undefined,
 						performer: track.artist || undefined,
-						duration: durationSeconds || undefined,
+						duration: track.durationMs ? Math.round(Number(track.durationMs) / 1000) : undefined,
 						thumb: thumbnail || undefined
 					}],
-					...(keyboard ? { reply_markup: keyboard } : {})
+					...(keyboard ? { reply_markup: keyboard } : {}),
+					parse_mode: "Markdown"  // Enable Markdown so [text](url) renders as clickable hyperlink
 				});
 				if (progressID) await message.unsend(progressID).catch(() => { });
 				return;
@@ -124,7 +128,8 @@ module.exports = {
 					await message.send({
 						body: caption,
 						attachment: [{ type: "photo", url: thumbnail }],
-						...(keyboard ? { reply_markup: keyboard } : {})
+						...(keyboard ? { reply_markup: keyboard } : {}),
+						parse_mode: "Markdown"
 					});
 					if (progressID) await message.unsend(progressID).catch(() => { });
 					return;
