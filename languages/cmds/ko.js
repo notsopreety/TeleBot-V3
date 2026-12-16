@@ -1124,7 +1124,21 @@ module.exports = {
 			"linkFallback": "⚠️ 파일을 직접 보낼 수 없습니다 (Telegram 제한: 50MB). 아래에서 다운로드하세요:\n%1",
 			"failed": "❌ TeraBox 링크를 가져오지 못했습니다. %1",
 			"unknownError": "나중에 다시 시도해 주세요.",
-			"rateLimited": "⚠️ 요청이 너무 많습니다 — 잠시 후 다시 시도해 주세요."
+			"rateLimited": "⚠️ 요청이 너무 많습니다 — 잠시 후 다시 시도해 주세요.",
+			"filePath": "📁 경로: %1",
+			"typeLine": "🎞 유형: %1",
+			"quality": "🎞 화질: %1",
+			"totalFilesLine": "📦 총 파일: %1",
+			"btnDownload": "⬇️ 다운로드",
+			"btnStream": "▶️ 스트리밍",
+			"btnOpenShare": "🌐 TeraBox에서 열기",
+			"btnSendFile": "📤 파일을 여기로 전송",
+			"sentToast": "전송됨!",
+			"sendFailed": "파일을 전송하지 못했습니다.",
+			"pageLine": "페이지 %1/%2",
+			"btnSendAll": "📤 모두 여기로 전송",
+			"showingFiles": "%2개 중 %1개 파일 표시 중.",
+			"btnZip": "🗜 ZIP 다운로드"
 		}
 	},
 	"ss": {
