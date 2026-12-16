@@ -41,7 +41,7 @@ module.exports = {
 	config: {
 		name: "scdl",
 		aliases: ["soundclouddl"],
-		version: "2.3",
+		version: "2.4",
 		author: "TeleBot-V3",
 		countDown: 10,
 		role: 0,
@@ -88,8 +88,7 @@ module.exports = {
 			if (Array.isArray(track.formats) && track.formats.length)
 				captionLines.push(getLang("formats", track.formats.filter(Boolean).join(", ")));
 			if (track.has320Kbps) captionLines.push(getLang("kbps320"));
-			// Removed inline link from caption - use button instead
-			if (track.originalUrl) captionLines.push(`🔗 ${track.originalUrl}`);
+			// No URL displayed in caption - buttons are enough
 			const caption = captionLines.join("\n");
 
 			const rows = [];
@@ -114,7 +113,7 @@ module.exports = {
 						thumb: thumbnail || undefined
 					}],
 					...(keyboard ? { reply_markup: keyboard } : {}),
-					parse_mode: undefined  // No parse mode - plain text, link in button
+					parse_mode: undefined
 				});
 				if (progressID) await message.unsend(progressID).catch(() => { });
 				return;
