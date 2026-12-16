@@ -1,4 +1,5 @@
 const axios = require("axios");
+const { inlineKeyboard } = require("../../utils.js");
 
 function apiBase() {
 	return String(global.TeleBot.config?.externalApis?.samirAiApiUrl || "https://api.samirbadaila.com.np/api").replace(/\/$/, "");
@@ -40,25 +41,29 @@ module.exports = {
 	config: {
 		name: "scdl",
 		aliases: ["soundclouddl"],
-		version: "1.0",
+		version: "2.0",
 		author: "TeleBot-V3",
 		countDown: 10,
 		role: 0,
 		category: "media",
 	},
 
-	onStart: async function ({ message, event, args, getLang }) {
+	onStart: async function ({ message, event, args, getLang, api }) {
 		const url = extractUrl(args, event);
 		if (!url) return message.reply(getLang("missingUrl"));
 
 		const progress = await message.reply(getLang("loading")).catch(() => null);
 		const progressID = progress?.message_id ?? progress?.messageID;
-		const editProgress = async (text) => {
+		const editProgress = async (text, opts) => {
+			if (progressID && api?.editMessageText) {
+				try { return await api.editMessageText(event.threadID, progressID, text, opts?.reply_markup ? { reply_markup: opts.reply_markup } : {}); }
+				catch { }
+			}
 			if (progressID) {
 				try { return await message.edit(text, progressID); }
 				catch { }
 			}
-			return message.reply(text);
+			return opts ? message.reply(text, opts) : message.reply(text);
 		};
 
 		try {
@@ -72,15 +77,26 @@ module.exports = {
 			const track = data.data;
 			const title = track.title || track.name || url;
 			const mediaUrl = track.downloadUrl || track.download_url || deepScanMediaUrl(track);
+			const thumbnail = track.thumbnail || track.thumbnailUrl || "";
 
 			const captionLines = [getLang("caption", title)];
 			if (track.artist) captionLines.push(getLang("artist", track.artist));
 			if (track.duration) captionLines.push(getLang("duration", String(track.duration)));
 			if (track.quality) captionLines.push(getLang("quality", track.quality));
+			if (Array.isArray(track.formats) && track.formats.length)
+				captionLines.push(getLang("formats", track.formats.filter(Boolean).join(", ")));
+			if (track.has320Kbps) captionLines.push(getLang("kbps320"));
+			if (track.originalUrl) captionLines.push(`🔗 ${track.originalUrl}`);
 			const caption = captionLines.join("\n");
 
+			const rows = [];
+			if (mediaUrl) rows.push([{ text: getLang("btnDownload"), url: mediaUrl }]);
+			if (track.originalUrl) rows.push([{ text: getLang("btnOpenSource"), url: track.originalUrl }]);
+			const keyboard = rows.length ? inlineKeyboard(rows) : undefined;
+			const durationSeconds = track.durationMs ? Math.round(Number(track.durationMs) / 1000) : undefined;
+
 			if (!mediaUrl) {
-				await editProgress(`${getLang("noMedia")}\n\n${caption}\n🔗 ${track.originalUrl || url}`);
+				await editProgress(`${getLang("noMedia")}\n\n${caption}`, keyboard ? { reply_markup: keyboard } : undefined);
 				return;
 			}
 
@@ -91,14 +107,32 @@ module.exports = {
 						type: "audio",
 						url: mediaUrl,
 						title: track.title || undefined,
-						performer: track.artist || undefined
-					}]
+						performer: track.artist || undefined,
+						duration: durationSeconds || undefined,
+						thumb: thumbnail || undefined
+					}],
+					...(keyboard ? { reply_markup: keyboard } : {})
 				});
 				if (progressID) await message.unsend(progressID).catch(() => { });
+				return;
 			}
-			catch {
-				await editProgress(`${caption}\n\n${getLang("linkFallback", mediaUrl)}`);
+			catch { }
+
+			// Audio upload rejected: show the artwork card + download buttons.
+			if (thumbnail) {
+				try {
+					await message.send({
+						body: caption,
+						attachment: [{ type: "photo", url: thumbnail }],
+						...(keyboard ? { reply_markup: keyboard } : {})
+					});
+					if (progressID) await message.unsend(progressID).catch(() => { });
+					return;
+				}
+				catch { }
 			}
+
+			await editProgress(`${caption}\n\n${getLang("linkFallback", mediaUrl)}`, keyboard ? { reply_markup: keyboard } : undefined);
 		}
 		catch (error) {
 			if (error?.response?.status === 429) return editProgress(getLang("rateLimited"));

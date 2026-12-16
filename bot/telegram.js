@@ -13,8 +13,8 @@ function normalizeAttachmentItem(item) {
 	if (Buffer.isBuffer(item) || item instanceof Uint8Array) return { value: item };
 	if (item instanceof Blob) return { value: item };
 	if (typeof item == "object") {
-		if (item.file_id) return { value: item.file_id, type: item.type || undefined };
-		if (item.url) return { value: item.url, type: item.type || undefined };
+		if (item.file_id) return { value: item.file_id, type: item.type || undefined, duration: item.duration, title: item.title, performer: item.performer, thumb: item.thumb || item.thumbnail };
+		if (item.url) return { value: item.url, type: item.type || undefined, filename: item.filename, duration: item.duration, title: item.title, performer: item.performer, thumb: item.thumb || item.thumbnail };
 		if (item.path) return { value: item.path, type: item.type || undefined, isPath: true };
 		if (item.buffer) return { value: item.buffer, type: item.type || undefined, filename: item.filename || item.name };
 		if (item.stream) return { value: item.stream, type: item.type || undefined, filename: item.filename || item.name };
@@ -207,7 +207,13 @@ async function sendOneAttachment(api, chatId, item, caption, sharedOptions = {})
 	if (method == "sendPhoto") params.photo = media;
 	else if (method == "sendVideo") params.video = media;
 	else if (method == "sendAnimation") params.animation = media;
-	else if (method == "sendAudio") params.audio = media;
+	else if (method == "sendAudio") {
+		params.audio = media;
+		if (item.duration) params.duration = item.duration;
+		if (item.title) params.title = item.title;
+		if (item.performer) params.performer = item.performer;
+		if (item.thumb) params.thumb = item.thumb;
+	}
 	else if (method == "sendVoice") params.voice = media;
 	else if (method == "sendSticker") params.sticker = media;
 	else params.document = media;

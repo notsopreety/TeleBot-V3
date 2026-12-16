@@ -1113,7 +1113,11 @@ module.exports = {
 			"linkFallback": "⚠️ The file couldn't be sent directly (Telegram limit: 50 MB). Download it here:\n%1",
 			"failed": "❌ Failed to download the track. %1",
 			"unknownError": "Please try again later.",
-			"rateLimited": "⚠️ Too many requests — please wait a moment and try again."
+			"rateLimited": "⚠️ Too many requests — please wait a moment and try again.",
+			"formats": "🎧 Formats: %1",
+			"kbps320": "🔥 320 kbps available",
+			"btnDownload": "⬇️ Download",
+			"btnOpenSource": "🔗 Open on SoundCloud"
 		}
 	},
 	"teradl": {

@@ -1113,7 +1113,11 @@ module.exports = {
 			"linkFallback": "⚠️ 파일을 직접 보낼 수 없습니다 (Telegram 제한: 50MB). 아래에서 다운로드하세요:\n%1",
 			"failed": "❌ 트랙 다운로드에 실패했습니다. %1",
 			"unknownError": "나중에 다시 시도해 주세요.",
-			"rateLimited": "⚠️ 요청이 너무 많습니다 — 잠시 후 다시 시도해 주세요."
+			"rateLimited": "⚠️ 요청이 너무 많습니다 — 잠시 후 다시 시도해 주세요.",
+			"formats": "🎧 포맷: %1",
+			"kbps320": "🔥 320kbps 제공됨",
+			"btnDownload": "⬇️ 다운로드",
+			"btnOpenSource": "🔗 SoundCloud에서 열기"
 		}
 	},
 	"teradl": {
