@@ -1,0 +1,11 @@
+node_modules/
+.env
+config.dev.json
+configCommands.dev.json
+database/data/*.json
+!database/data/.gitkeep
+logs/
+tmp/
+*.log
+.DS_Store
+.reference/

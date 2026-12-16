@@ -1,0 +1,35 @@
+{
+  "name": "telebot-v3",
+  "version": "3.0.0",
+  "description": "Modular Telegram bot framework inspired by Goat-Bot-V2, built on node-telegram-bot-api.",
+  "main": "index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18.2.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "NODE_ENV=development node index.js",
+    "selfcheck": "node test/selfcheck.js"
+  },
+  "keywords": [
+    "telegram",
+    "bot",
+    "node-telegram-bot-api",
+    "modular",
+    "goat-bot"
+  ],
+  "author": "TeleBot-V3",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.7.9",
+    "cheerio": "^1.2.0",
+    "express": "^4.21.2",
+    "gradient-string": "^2.0.2",
+    "moment-timezone": "^0.5.46",
+    "node-cron": "^3.0.3",
+    "node-telegram-bot-api": "^2.5.0",
+    "nodemon": "^3.1.14",
+    "sharp": "^0.35.6"
+  }
+}

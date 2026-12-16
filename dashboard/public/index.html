@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TeleBot-V3 — Dashboard</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #0a0e14;
+    --panel: #10151f;
+    --panel-2: #0d1219;
+    --line: #1e2633;
+    --line-strong: #2b3648;
+    --text: #e8eef4;
+    --muted: #8b98a9;
+    --faint: #5b6a7d;
+    --amber: #f5ab00;
+    --amber-dim: rgba(245, 171, 0, 0.14);
+    --green: #35c48d;
+    --green-dim: rgba(53, 196, 141, 0.12);
+    --red: #e5534b;
+    --red-dim: rgba(229, 83, 75, 0.12);
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--amber); }
+  button, input, textarea { font: inherit; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel-2);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mark {
+    width: 30px; height: 30px; flex: 0 0 auto;
+    display: grid; place-items: center;
+    background: var(--amber); border-radius: 7px; color: #191003;
+  }
+  .brand-name { font-weight: 650; letter-spacing: -0.01em; font-size: 15px; }
+  .brand-sub { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+    background: var(--panel);
+    white-space: nowrap;
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .status-dot { animation: none; } }
+  .lang-switch { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 7px; overflow: hidden; }
+  .lang-switch button {
+    background: var(--panel-2); color: var(--muted); border: none; cursor: pointer;
+    padding: 6px 10px; font-size: 12px; font-family: var(--mono); font-weight: 600;
+  }
+  .lang-switch button + button { border-left: 1px solid var(--line-strong); }
+  .lang-switch button.active { background: var(--amber); color: #1a1001; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 22px 20px 56px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .panel-head {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .panel-head h2 { font-size: 14px; font-weight: 650; margin: 0; letter-spacing: -0.005em; }
+  .panel-head .spacer { flex: 1; }
+  .panel-body { padding: 16px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; max-width: 68ch; }
+
+  .console-line {
+    font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+    padding: 10px 16px; border-bottom: 1px solid var(--line);
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline;
+  }
+  .console-line .tag { color: var(--amber); font-weight: 700; }
+  .console-line .dim { color: var(--faint); }
+  .stats-grid { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .stat { padding: 16px; border-right: 1px solid var(--line); min-width: 0; }
+  .stat:last-child { border-right: none; }
+  .stat-label { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+  .stat-value { font-family: var(--mono); font-size: 24px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+  .stat-value.amber { color: var(--amber); }
+
+  .top-row { display: grid; grid-template-columns: 150px 1fr 64px; gap: 12px; align-items: center; padding: 5px 0; font-size: 13px; }
+  .top-name { font-family: var(--mono); font-size: 12.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .top-track { height: 7px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+  .top-fill { height: 100%; background: var(--amber); border-radius: 99px; transition: width 0.4s ease; }
+  .top-count { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
+
+  .search { display: flex; gap: 8px; }
+  input[type="text"], input[type="password"], textarea {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line-strong); border-radius: 7px;
+    padding: 8px 11px; font-size: 13.5px;
+  }
+  input::placeholder, textarea::placeholder { color: var(--faint); }
+  input:focus, textarea:focus { border-color: var(--amber); outline: none; box-shadow: 0 0 0 3px var(--amber-dim); }
+  textarea { width: 100%; resize: vertical; min-height: 64px; line-height: 1.45; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text);
+    font-size: 13px; font-weight: 550; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--muted); }
+  .btn-primary { background: var(--amber); border-color: var(--amber); color: #1a1001; font-weight: 650; }
+  .btn-primary:hover { background: #ffb81f; border-color: #ffb81f; }
+  .btn-danger { color: var(--red); border-color: rgba(229, 83, 75, 0.45); background: transparent; }
+  .btn-danger:hover { background: var(--red-dim); border-color: var(--red); }
+  .btn-sm { padding: 5px 10px; font-size: 12.5px; border-radius: 6px; }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
+  th {
+    text-align: left; font-family: var(--mono); font-size: 11px; font-weight: 600;
+    color: var(--muted); padding: 9px 14px; border-bottom: 1px solid var(--line);
+    background: var(--panel-2); white-space: nowrap;
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255, 255, 255, 0.018); }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .muted { color: var(--muted); }
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--line-strong); color: var(--muted); white-space: nowrap;
+  }
+  .pill.on { color: var(--green); border-color: rgba(53, 196, 141, 0.4); background: var(--green-dim); }
+  .pill.off { color: var(--red); border-color: rgba(229, 83, 75, 0.4); background: var(--red-dim); }
+  .pager { display: flex; align-items: center; gap: 10px; padding-top: 12px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .empty-cell { text-align: center; color: var(--muted); padding: 28px 16px; font-size: 13.5px; }
+
+  tr.editor-row td { background: var(--panel-2); padding: 18px; }
+  .editor-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .editor-grid label, .editor-checks label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .editor-grid .ph { display: block; font-weight: 400; color: var(--faint); font-family: var(--mono); font-size: 11px; margin-top: 5px; }
+  .editor-checks { display: flex; gap: 22px; flex-wrap: wrap; margin: 14px 0; }
+  .editor-checks label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+  .editor-checks input { accent-color: var(--amber); width: 15px; height: 15px; }
+  .editor-actions { display: flex; gap: 8px; }
+
+  pre.config-view {
+    margin: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px; overflow: auto; max-height: 460px;
+    font-family: var(--mono); font-size: 12px; line-height: 1.55; color: #b9c6d4;
+  }
+  .alert {
+    display: none; align-items: center; gap: 10px;
+    border: 1px solid rgba(229, 83, 75, 0.45); background: var(--red-dim); color: #ffb4ac;
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px;
+  }
+  .alert.show { display: flex; }
+  .alert button { margin-left: auto; background: none; border: none; color: inherit; cursor: pointer; font-size: 16px; line-height: 1; }
+  .foot { text-align: center; color: var(--faint); font-family: var(--mono); font-size: 11.5px; padding-top: 8px; }
+
+  .login-wrap { min-height: calc(100vh - 57px); display: grid; place-items: center; padding: 24px 16px 64px; }
+  .login-card { width: min(380px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px 26px 24px; }
+  .login-card .mark { width: 40px; height: 40px; border-radius: 9px; margin-bottom: 16px; }
+  .login-card h1 { font-size: 19px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .login-card p { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+  .login-card form { display: grid; gap: 10px; }
+  .login-card input { width: 100%; }
+  .login-card .btn { justify-content: center; padding: 10px 14px; }
+  .login-error { display: none; color: #ffb4ac; font-size: 13px; }
+  .login-error.show { display: block; }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .stat:nth-child(3) { border-right: none; }
+    .stat:nth-child(-n+3) { border-bottom: 1px solid var(--line); }
+    .editor-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    main { padding: 14px 12px 40px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat { border-bottom: 1px solid var(--line); }
+    .top-row { grid-template-columns: 110px 1fr 52px; }
+    .status-pill { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1" fill="currentColor"/><circle cx="9" cy="13.5" r="0.6" fill="currentColor"/><circle cx="15" cy="13.5" r="0.6" fill="currentColor"/></svg>
+    </span>
+    <span>
+      <span class="brand-name">TeleBot-V3</span><br>
+      <span class="brand-sub" data-i18n="dashSubtitle">bot dashboard</span>
+    </span>
+  </div>
+  <div class="topbar-actions">
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="en">EN</button><button type="button" data-lang="ne">नेपाली</button><button type="button" data-lang="ko">한국어</button>
+    </div>
+    <span class="status-pill" id="statusPill"><span class="status-dot"></span><span id="statusText">—</span></span>
+    <button class="btn btn-sm" id="restartBtn" type="button" data-i18n="restartBot">Restart bot</button>
+    <button class="btn btn-sm" id="logoutBtn" type="button" data-i18n="logout">Log out</button>
+  </div>
+</header>
+
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <span class="mark" aria-hidden="true">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1" fill="currentColor"/><circle cx="9" cy="13.5" r="0.6" fill="currentColor"/><circle cx="15" cy="13.5" r="0.6" fill="currentColor"/></svg>
+    </span>
+    <h1 data-i18n="loginTitle">Sign in to manage your bot</h1>
+    <p data-i18n-html="loginHint">Use the dashboard password from <span class="mono">config.json</span> (<span class="mono">dashBoard.password</span>).</p>
+    <form id="loginForm" autocomplete="off">
+      <label class="hidden" for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" data-i18n-ph="passwordPh" placeholder="Dashboard password" required autofocus>
+      <button class="btn btn-primary" type="submit" data-i18n="signIn">Sign in</button>
+      <span class="login-error" id="loginError" role="alert"></span>
+    </form>
+  </div>
+</div>
+
+<main id="appView" class="hidden">
+  <div class="alert" id="alertBar" role="alert"><span id="alertText"></span><button type="button" id="alertClose" aria-label="Dismiss">&times;</button></div>
+
+  <section class="panel" aria-label="Overview">
+    <div class="console-line">
+      <span><span class="tag">TELEGRAM</span> polling <span class="dim">·</span> <span id="consoleLine">…</span></span>
+    </div>
+    <div class="stats-grid" id="statsGrid"></div>
+  </section>
+
+  <section class="panel" aria-label="Top commands">
+    <div class="panel-head"><h2 data-i18n="topCommands">Most used commands</h2><span class="spacer"></span><span class="muted mono" id="topTotal"></span></div>
+    <div class="panel-body" id="topCommands"><p class="muted" style="margin:0" data-i18n="loading">Loading…</p></div>
+  </section>
+
+  <section class="panel" aria-label="Users" id="users">
+    <div class="panel-head">
+      <h2 data-i18n="usersTitle">Users</h2><span class="spacer"></span>
+      <form class="search" id="userSearchForm">
+        <input type="text" id="userSearch" data-i18n-ph="searchPh" placeholder="Search name or ID" aria-label="Search users">
+        <button class="btn btn-sm" type="submit" data-i18n="searchBtn">Search</button>
+      </form>
+    </div>
+    <div class="panel-body" style="padding-top:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:20%">ID</th><th data-i18n="colName">Name</th><th style="width:12%" data-i18n="colCoin">Coin</th><th style="width:12%">EXP</th><th style="width:13%" data-i18n="colStatus">Status</th><th style="width:14%" data-i18n="colAction">Action</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button class="btn btn-sm" id="userPrev" type="button" data-i18n="prevBtn">Prev</button>
+        <span id="userPageInfo"></span>
+        <button class="btn btn-sm" id="userNext" type="button" data-i18n="nextBtn">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Chats" id="chats">
+    <div class="panel-head">
+      <h2 data-i18n="chatsTitle">Chats</h2><span class="spacer"></span>
+      <form class="search" id="threadSearchForm">
+        <input type="text" id="threadSearch" data-i18n-ph="searchPh" placeholder="Search name or ID" aria-label="Search chats">
+        <button class="btn btn-sm" type="submit" data-i18n="searchBtn">Search</button>
+      </form>
+    </div>
+    <div class="panel-body" style="padding-top:0">
+      <p class="hint" style="margin-top:14px" data-i18n-html="chatsHint">Edit sets the welcome, leave, and rank-up messages for a chat. Placeholders: <span class="mono">{userName}</span> <span class="mono">{boxName}</span> <span class="mono">{session}</span> <span class="mono">{type}</span></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:20%">ID</th><th data-i18n="colName">Name</th><th style="width:11%" data-i18n="colType">Type</th><th style="width:10%" data-i18n="colMembers">Members</th><th style="width:12%" data-i18n="colStatus">Status</th><th style="width:19%" data-i18n="colAction">Actions</th></tr></thead>
+          <tbody id="threadsBody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button class="btn btn-sm" id="threadPrev" type="button" data-i18n="prevBtn">Prev</button>
+        <span id="threadPageInfo"></span>
+        <button class="btn btn-sm" id="threadNext" type="button" data-i18n="nextBtn">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Commands" id="commands">
+    <div class="panel-head">
+      <h2 data-i18n="commandsTitle">Commands</h2><span class="spacer"></span>
+      <input type="text" id="cmdSearch" data-i18n-ph="cmdFilterPh" placeholder="Filter by name, alias, or category" aria-label="Filter commands" style="min-width:240px">
+    </div>
+    <div class="panel-body" style="padding-top:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:24%" data-i18n="commandsTitle">Command</th><th data-i18n="colCategory">Category</th><th style="width:10%" data-i18n="colRole">Role</th><th style="width:12%" data-i18n="colCooldown">Cooldown</th><th style="width:13%" data-i18n="colState">State</th><th style="width:15%" data-i18n="colAction">Action</th></tr></thead>
+          <tbody id="commandsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Global bans" id="gban">
+    <div class="panel-head"><h2 data-i18n="gbanTitle">Global bans</h2></div>
+    <div class="panel-body">
+      <p class="hint" data-i18n="gbanHint">Banned users are blocked before any command runs, in every chat. Bot admins are exempt.</p>
+      <form class="search" id="gbanForm" style="margin-bottom:16px; flex-wrap:wrap">
+        <input type="text" id="gbanId" data-i18n-ph="gbanIdPh" placeholder="User ID" aria-label="User ID to ban" style="width:190px">
+        <input type="text" id="gbanReason" data-i18n-ph="gbanReasonPh" placeholder="Reason (optional)" aria-label="Ban reason" style="flex:1; min-width:180px">
+        <button class="btn btn-danger" type="submit" data-i18n="banGlobally">Ban globally</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:24%">User ID</th><th data-i18n="colReason">Reason</th><th style="width:24%" data-i18n="colBannedAt">Banned at</th><th style="width:14%" data-i18n="colAction">Action</th></tr></thead>
+          <tbody id="gbanBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Configuration" id="config">
+    <div class="panel-head"><h2 data-i18n="configTitle">Configuration</h2></div>
+    <div class="panel-body">
+      <p class="hint" data-i18n-html="configHint">Loaded from <span class="mono">config.json</span>. Tokens and API keys are hidden.</p>
+      <pre class="config-view" id="configView" data-i18n="loading">Loading…</pre>
+    </div>
+  </section>
+
+  <p class="foot">TeleBot-V3 dashboard · <a href="/uptime">/uptime</a></p>
+</main>
+
+<script>
+  const STR = {
+    en: {
+      dashSubtitle: "bot dashboard", liveUptime: "Live · uptime %1", restartBot: "Restart bot", logout: "Log out",
+      loginTitle: "Sign in to manage your bot",
+      loginHint: 'Use the dashboard password from <span class="mono">config.json</span> (<span class="mono">dashBoard.password</span>).',
+      passwordPh: "Dashboard password", signIn: "Sign in",
+      topCommands: "Most used commands", callsTotal: "%1 calls total", noCalls: "No command calls recorded yet.",
+      consoleRegistered: "%1 groups · %2 users · %3 commands registered",
+      statUsers: "Users", statGroups: "Groups", statChats: "Chats", statCommands: "Commands", statEvents: "Event cmds", statUptime: "Uptime",
+      usersTitle: "Users", searchPh: "Search name or ID", searchBtn: "Search",
+      colName: "Name", colCoin: "Coin", colStatus: "Status", colAction: "Action", colActions: "Actions",
+      pageOfUsers: "Page %1 of %2 · %3 users", pageOfChats: "Page %1 of %2 · %3 chats",
+      prevBtn: "Prev", nextBtn: "Next", noUsers: "No users found.", banBtn: "Ban", unbanBtn: "Unban",
+      activePill: "active", bannedPill: "banned",
+      chatsTitle: "Chats",
+      chatsHint: 'Edit sets the welcome, leave, and rank-up messages for a chat. Placeholders: <span class="mono">{userName}</span> <span class="mono">{boxName}</span> <span class="mono">{session}</span> <span class="mono">{type}</span>',
+      colType: "Type", colMembers: "Members", typeGroup: "group", typePrivate: "private", editBtn: "Edit", noChats: "No chats found.",
+      welcomeMsg: "Welcome message", leaveMsg: "Leave message", rankupMsg: "Rank-up message",
+      welcomePh: "Hello {userName}. Welcome to {boxName}!", leavePh: "{userName} left the group", rankupPh: "Congrats {userName}, level {currentRank}!",
+      sendWelcome: "Send welcome", sendLeave: "Send leave", sendRankup: "Send rank-up",
+      saveChanges: "Save changes", cancelBtn: "Cancel",
+      commandsTitle: "Commands", cmdFilterPh: "Filter by name, alias, or category",
+      colCategory: "Category", colRole: "Role", colCooldown: "Cooldown", colState: "State",
+      enabledPill: "enabled", disabledPill: "disabled", enableBtn: "Enable", disableBtn: "Disable",
+      noCommandsMatch: "No commands match your filter.",
+      gbanTitle: "Global bans",
+      gbanHint: "Banned users are blocked before any command runs, in every chat. Bot admins are exempt.",
+      gbanIdPh: "User ID", gbanReasonPh: "Reason (optional)", banGlobally: "Ban globally",
+      colReason: "Reason", colBannedAt: "Banned at", removeBtn: "Remove", noGbans: "No global bans.",
+      configTitle: "Configuration",
+      configHint: 'Loaded from <span class="mono">config.json</span>. Tokens and API keys are hidden.',
+      loading: "Loading…",
+      restartConfirm: "Restart the bot?",
+      removeGbanConfirm: "Remove global ban for %1?",
+      enterUserIdAlert: "Enter a user ID to ban.",
+      someDataFailed: "Some data failed to load: %1"
+    },
+    ne: {
+      dashSubtitle: "बट ड्यासबोर्ड", liveUptime: "लाइभ · अपटाइम %1", restartBot: "बट पुनः सुरु", logout: "लग आउट",
+      loginTitle: "तपाईंको बट व्यवस्थापन गर्न साइन इन गर्नुहोस्",
+      loginHint: '<span class="mono">config.json</span> (<span class="mono">dashBoard.password</span>) को ड्यासबोर्ड पासवर्ड प्रयोग गर्नुहोस्।',
+      passwordPh: "ड्यासबोर्ड पासवर्ड", signIn: "साइन इन",
+      topCommands: "सबैभन्दा धेरै प्रयोग हुने आदेशहरू", callsTotal: "कुल %1 कलहरू", noCalls: "अहिलेसम्म कुनै आदेश कल रेकर्ड भएको छैन।",
+      consoleRegistered: "%1 समूहहरू · %2 प्रयोगकर्ताहरू · %3 आदेशहरू दर्ता",
+      statUsers: "प्रयोगकर्ताहरू", statGroups: "समूहहरू", statChats: "च्याटहरू", statCommands: "आदेशहरू", statEvents: "इभेन्ट आदेशहरू", statUptime: "अपटाइम",
+      usersTitle: "प्रयोगकर्ताहरू", searchPh: "नाम वा आईडी खोज्नुहोस्", searchBtn: "खोज्नुहोस्",
+      colName: "नाम", colCoin: "कोइन", colStatus: "स्थिति", colAction: "कार्य", colActions: "कार्यहरू",
+      pageOfUsers: "पृष्ठ %1/%2 · %3 प्रयोगकर्ताहरू", pageOfChats: "पृष्ठ %1/%2 · %3 च्याटहरू",
+      prevBtn: "अघिल्लो", nextBtn: "अर्को", noUsers: "प्रयोगकर्ताहरू भेटिएनन्।", banBtn: "प्रतिबन्ध", unbanBtn: "प्रतिबन्ध हटाउनुहोस्",
+      activePill: "सक्रिय", bannedPill: "प्रतिबन्धित",
+      chatsTitle: "च्याटहरू",
+      chatsHint: 'सम्पादनले च्याटको स्वागत, छोड्ने र रैंक-अप सन्देशहरू सेट गर्छ। प्लेसहोल्डरहरू: <span class="mono">{userName}</span> <span class="mono">{boxName}</span> <span class="mono">{session}</span> <span class="mono">{type}</span>',
+      colType: "प्रकार", colMembers: "सदस्यहरू", typeGroup: "समूह", typePrivate: "निजी", editBtn: "सम्पादन", noChats: "च्याटहरू भेटिएनन्।",
+      welcomeMsg: "स्वागत सन्देश", leaveMsg: "छोड्ने सन्देश", rankupMsg: "रैंक-अप सन्देश",
+      welcomePh: "नमस्ते {userName}। {boxName} मा स्वागत छ!", leavePh: "{userName} ले समूह छोड्नुभयो", rankupPh: "बधाई छ {userName}, स्तर {currentRank}!",
+      sendWelcome: "स्वागत पठाउनुहोस्", sendLeave: "छोड्ने सन्देश पठाउनुहोस्", sendRankup: "रैंक-अप पठाउनुहोस्",
+      saveChanges: "परिवर्तनहरू सुरक्षित गर्नुहोस्", cancelBtn: "रद्द गर्नुहोस्",
+      commandsTitle: "आदेशहरू", cmdFilterPh: "नाम, उपनाम, वा श्रेणीबाट फिल्टर गर्नुहोस्",
+      colCategory: "श्रेणी", colRole: "भूमिका", colCooldown: "कूलडाउन", colState: "स्थिति",
+      enabledPill: "सक्षम", disabledPill: "अक्षम", enableBtn: "सक्षम बनाउनुहोस्", disableBtn: "अक्षम बनाउनुहोस्",
+      noCommandsMatch: "तपाईंको फिल्टरसँग मेल खाने आदेशहरू छैनन्।",
+      gbanTitle: "विश्वव्यापी प्रतिबन्धहरू",
+      gbanHint: "प्रतिबन्धित प्रयोगकर्ताहरू हरेक च्याटमा कुनै पनि आदेश चल्नु अघि रोकिन्छन्। बट प्रशासकहरू छुट छन्।",
+      gbanIdPh: "प्रयोगकर्ता आईडी", gbanReasonPh: "कारण (वैकल्पिक)", banGlobally: "विश्वव्यापी प्रतिबन्ध",
+      colReason: "कारण", colBannedAt: "प्रतिबन्ध मिति", removeBtn: "हटाउनुहोस्", noGbans: "विश्वव्यापी प्रतिबन्धहरू छैनन्।",
+      configTitle: "कन्फिगरेसन",
+      configHint: '<span class="mono">config.json</span> बाट लोड भएको। टोकन र API कुञ्जीहरू लुकाइएका छन्।',
+      loading: "लोड हुँदैछ…",
+      restartConfirm: "बट पुनः सुरु गर्ने?",
+      removeGbanConfirm: "%1 को विश्वव्यापी प्रतिबन्ध हटाउने?",
+      enterUserIdAlert: "प्रतिबन्ध गर्न प्रयोगकर्ता आईडी लेख्नुहोस्।",
+      someDataFailed: "केही डाटा लोड हुन सकेन: %1"
+    },
+    ko: {
+      dashSubtitle: "봇 대시보드", liveUptime: "실시간 · 가동 시간 %1", restartBot: "봇 재시작", logout: "로그아웃",
+      loginTitle: "봇 관리를 위해 로그인하세요",
+      loginHint: '<span class="mono">config.json</span> (<span class="mono">dashBoard.password</span>)의 대시보드 비밀번호를 사용하세요.',
+      passwordPh: "대시보드 비밀번호", signIn: "로그인",
+      topCommands: "가장 많이 사용한 명령", callsTotal: "총 %1회 호출", noCalls: "아직 기록된 명령 호출이 없습니다.",
+      consoleRegistered: "%1 그룹 · %2 사용자 · %3 명령 등록됨",
+      statUsers: "사용자", statGroups: "그룹", statChats: "채팅", statCommands: "명령", statEvents: "이벤트 명령", statUptime: "가동 시간",
+      usersTitle: "사용자", searchPh: "이름 또는 ID 검색", searchBtn: "검색",
+      colName: "이름", colCoin: "코인", colStatus: "상태", colAction: "작업", colActions: "작업",
+      pageOfUsers: "페이지 %1/%2 · 사용자 %3명", pageOfChats: "페이지 %1/%2 · 채팅 %3개",
+      prevBtn: "이전", nextBtn: "다음", noUsers: "사용자를 찾을 수 없습니다.", banBtn: "차단", unbanBtn: "차단 해제",
+      activePill: "활성", bannedPill: "차단됨",
+      chatsTitle: "채팅",
+      chatsHint: '편집하면 채팅의 환영, 퇴장, 랭크업 메시지가 설정됩니다. 자리표시자: <span class="mono">{userName}</span> <span class="mono">{boxName}</span> <span class="mono">{session}</span> <span class="mono">{type}</span>',
+      colType: "유형", colMembers: "멤버", typeGroup: "그룹", typePrivate: "비공개", editBtn: "편집", noChats: "채팅을 찾을 수 없습니다.",
+      welcomeMsg: "환영 메시지", leaveMsg: "퇴장 메시지", rankupMsg: "랭크업 메시지",
+      welcomePh: "안녕하세요 {userName}님. {boxName}에 오신 것을 환영합니다!", leavePh: "{userName}님이 그룹을 떠났습니다", rankupPh: "축하합니다 {userName}님, 레벨 {currentRank}!",
+      sendWelcome: "환영 보내기", sendLeave: "퇴장 보내기", sendRankup: "랭크업 보내기",
+      saveChanges: "변경 저장", cancelBtn: "취소",
+      commandsTitle: "명령", cmdFilterPh: "이름, 별칭, 카테고리로 필터",
+      colCategory: "카테고리", colRole: "권한", colCooldown: "쿨다운", colState: "상태",
+      enabledPill: "활성화", disabledPill: "비활성화", enableBtn: "활성화", disableBtn: "비활성화",
+      noCommandsMatch: "필터와 일치하는 명령이 없습니다.",
+      gbanTitle: "글로벌 차단",
+      gbanHint: "차단된 사용자는 모든 채팅에서 어떤 명령보다 먼저 차단됩니다. 봇 관리자는 예외입니다.",
+      gbanIdPh: "사용자 ID", gbanReasonPh: "사유 (선택)", banGlobally: "글로벌 차단",
+      colReason: "사유", colBannedAt: "차단일", removeBtn: "제거", noGbans: "글로벌 차단이 없습니다.",
+      configTitle: "설정",
+      configHint: '<span class="mono">config.json</span>에서 불러왔습니다. 토큰과 API 키는 숨겨져 있습니다.',
+      loading: "불러오는 중…",
+      restartConfirm: "봇을 재시작할까요?",
+      removeGbanConfirm: "%1의 글로벌 차단을 해제할까요?",
+      enterUserIdAlert: "차단할 사용자 ID를 입력하세요.",
+      someDataFailed: "일부 데이터를 불러오지 못했습니다: %1"
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const state = { userPage: 1, threadPage: 1, userQ: '', threadQ: '', editingThreadId: null };
+  let uptimeBase = 0;
+  let uptimeStamp = Date.now();
+  let tickTimer = null;
+  let LANG = localStorage.getItem('telebot-lang') || 'en';
+  if (!STR[LANG]) LANG = 'en';
+
+  const CATS = {
+    en: { admin: "Admin", config: "Config", owner: "Owner", info: "Information", media: "Media", game: "Game", economy: "Economy", rank: "Rank", ai: "AI", image: "Image", utility: "Utility", events: "Events" },
+    ne: { admin: "एडमिन", config: "कन्फिग", owner: "मालिक", info: "जानकारी", media: "मिडिया", game: "खेल", economy: "अर्थतन्त्र", rank: "र्‍याङ्क", ai: "एआई", image: "तस्बिर", utility: "उपयोगिता", events: "इभेन्टहरू" },
+    ko: { admin: "관리자", config: "설정", owner: "소유자", info: "정보", media: "미디어", game: "게임", economy: "경제", rank: "랭크", ai: "AI", image: "이미지", utility: "유틸리티", events: "이벤트" }
+  };
+  function catLabel(category) {
+    return (CATS[LANG] && CATS[LANG][category]) || CATS.en[category] || category;
+  }
+
+  function t(key, ...args) {
+    let text = (STR[LANG] && STR[LANG][key]) || STR.en[key] || key;
+    args.forEach((arg, i) => { text = text.replace(new RegExp('%' + (i + 1), 'g'), String(arg)); });
+    return text;
+  }
+  function applyI18n() {
+    document.documentElement.lang = LANG;
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+    document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+    document.querySelectorAll('[data-lang]').forEach((btn) => btn.classList.toggle('active', btn.dataset.lang === LANG));
+  }
+
+  async function api(path, options) {
+    const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, credentials: 'include', ...(options || {}) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    return data;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function fmtUptime(totalSeconds) {
+    const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    return h > 0 ? h + ':' + pad(m) + ':' + pad(sec) : pad(m) + ':' + pad(sec);
+  }
+  function showAlert(message) {
+    $('alertText').textContent = message;
+    $('alertBar').classList.add('show');
+  }
+  $('alertClose').addEventListener('click', () => $('alertBar').classList.remove('show'));
+
+  function setAuthed(authed) {
+    $('loginView').classList.toggle('hidden', authed);
+    $('appView').classList.toggle('hidden', !authed);
+    $('restartBtn').classList.toggle('hidden', !authed);
+    $('logoutBtn').classList.toggle('hidden', !authed);
+    $('statusPill').classList.toggle('hidden', !authed);
+    if (!authed && tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+  }
+  function startTick() {
+    if (tickTimer) return;
+    tickTimer = setInterval(() => {
+      const now = uptimeBase + Math.floor((Date.now() - uptimeStamp) / 1000);
+      $('statusText').textContent = t('liveUptime', fmtUptime(now));
+      const el = $('statUptime');
+      if (el) el.textContent = fmtUptime(now);
+    }, 1000);
+  }
+
+  async function loadStats() {
+    const s = await api('/api/stats');
+    uptimeBase = Number(s.uptime || 0);
+    uptimeStamp = Date.now();
+    const stats = [
+      ['statUsers', s.users], ['statGroups', s.groups], ['statChats', s.threads],
+      ['statCommands', s.commands], ['statEvents', s.events], ['statUptime', null]
+    ];
+    $('statsGrid').innerHTML = stats.map(([labelKey, value]) => `
+      <div class="stat">
+        <div class="stat-label">${esc(t(labelKey))}</div>
+        <div class="stat-value"${labelKey === 'statUptime' ? ' id="statUptime"' : ''}>${labelKey === 'statUptime' ? fmtUptime(uptimeBase) : esc(value)}</div>
+      </div>`).join('');
+    $('consoleLine').textContent = t('consoleRegistered', s.groups, s.users, s.commands);
+    return s;
+  }
+
+  async function loadTopCommands() {
+    const data = await api('/api/analytics');
+    const top = (data.top || []).slice(0, 10);
+    $('topTotal').textContent = data.total ? t('callsTotal', data.total) : '';
+    if (!top.length) {
+      $('topCommands').innerHTML = '<p class="muted" style="margin:0">' + esc(t('noCalls')) + '</p>';
+      return;
+    }
+    const max = Math.max(...top.map((item) => Number(item.count || 0)), 1);
+    $('topCommands').innerHTML = top.map((item) => `
+      <div class="top-row">
+        <span class="top-name">/${esc(item.name)}</span>
+        <span class="top-track"><span class="top-fill" style="display:block;width:${Math.round((Number(item.count || 0) / max) * 100)}%"></span></span>
+        <span class="top-count">${esc(item.count)}</span>
+      </div>`).join('');
+  }
+
+  async function loadUsers() {
+    const data = await api('/api/users?page=' + state.userPage + '&limit=25&q=' + encodeURIComponent(state.userQ));
+    const pages = Math.max(1, Math.ceil(data.total / data.limit));
+    $('userPageInfo').textContent = t('pageOfUsers', data.page, pages, data.total);
+    $('usersBody').innerHTML = data.items.length ? data.items.map((u) => {
+      const banned = !!(u.banned && u.banned.status);
+      return `<tr>
+        <td class="mono">${esc(u.userID)}</td>
+        <td>${esc(u.name || '-')}</td>
+        <td class="mono">${esc(u.money || 0)}</td>
+        <td class="mono">${esc(u.exp || 0)}</td>
+        <td><span class="pill ${banned ? 'off' : 'on'}">${esc(banned ? t('bannedPill') : t('activePill'))}</span></td>
+        <td><button class="btn btn-sm ${banned ? '' : 'btn-danger'}" type="button" data-action="user-toggle" data-id="${esc(u.userID)}" data-mode="${banned ? 'unban' : 'ban'}">${esc(banned ? t('unbanBtn') : t('banBtn'))}</button></td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="6" class="empty-cell">' + esc(t('noUsers')) + '</td></tr>';
+  }
+
+  async function loadThreads() {
+    const data = await api('/api/threads?page=' + state.threadPage + '&limit=25&q=' + encodeURIComponent(state.threadQ));
+    const pages = Math.max(1, Math.ceil(data.total / data.limit));
+    $('threadPageInfo').textContent = t('pageOfChats', data.page, pages, data.total);
+    $('threadsBody').innerHTML = data.items.length ? data.items.map((trow) => {
+      const banned = !!(trow.banned && trow.banned.status);
+      return `<tr data-thread-row="${esc(trow.threadID)}">
+        <td class="mono">${esc(trow.threadID)}</td>
+        <td>${esc(trow.threadName || '-')}</td>
+        <td class="mono muted">${trow.isGroup ? esc(t('typeGroup')) : esc(t('typePrivate'))}</td>
+        <td class="mono">${(trow.members || []).length}</td>
+        <td><span class="pill ${banned ? 'off' : 'on'}">${esc(banned ? t('bannedPill') : t('activePill'))}</span></td>
+        <td><span class="row-actions">
+          <button class="btn btn-sm" type="button" data-action="thread-edit" data-id="${esc(trow.threadID)}">${esc(t('editBtn'))}</button>
+          <button class="btn btn-sm ${banned ? '' : 'btn-danger'}" type="button" data-action="thread-toggle" data-id="${esc(trow.threadID)}" data-mode="${banned ? 'unban' : 'ban'}">${esc(banned ? t('unbanBtn') : t('banBtn'))}</button>
+        </span></td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="6" class="empty-cell">' + esc(t('noChats')) + '</td></tr>';
+  }
+
+  async function openThreadEditor(threadID) {
+    state.editingThreadId = String(threadID);
+    const thread = await api('/api/threads/' + encodeURIComponent(threadID));
+    const data = thread.data || {};
+    const settings = thread.settings || {};
+    const row = [...document.querySelectorAll('#threadsBody tr[data-thread-row]')].find((el) => el.dataset.threadRow === String(threadID));
+    document.querySelectorAll('tr.editor-row').forEach((el) => el.remove());
+    if (!row) return;
+    const editor = document.createElement('tr');
+    editor.className = 'editor-row';
+    editor.innerHTML = `<td colspan="6">
+      <div class="editor">
+        <div class="editor-grid">
+          <label>${esc(t('welcomeMsg'))}
+            <textarea id="edWelcome" rows="3" placeholder="${esc(t('welcomePh'))}">${esc(data.welcomeMessage || '')}</textarea>
+            <span class="ph">{userName} {userNameTag} {boxName} {session} {multiple}</span>
+          </label>
+          <label>${esc(t('leaveMsg'))}
+            <textarea id="edLeave" rows="3" placeholder="${esc(t('leavePh'))}">${esc(data.leaveMessage || '')}</textarea>
+            <span class="ph">{userName} {type} {boxName} {time} {session}</span>
+          </label>
+          <label>${esc(t('rankupMsg'))}
+            <textarea id="edRankup" rows="3" placeholder="${esc(t('rankupPh'))}">${esc(data.rankup?.message || '')}</textarea>
+            <span class="ph">{userName} {userNameTag} {oldRank} {currentRank}</span>
+          </label>
+        </div>
+        <div class="editor-checks">
+          <label><input type="checkbox" id="edSendWelcome" ${settings.sendWelcomeMessage === false ? '' : 'checked'}> ${esc(t('sendWelcome'))}</label>
+          <label><input type="checkbox" id="edSendLeave" ${settings.sendLeaveMessage === false ? '' : 'checked'}> ${esc(t('sendLeave'))}</label>
+          <label><input type="checkbox" id="edSendRankup" ${settings.sendRankupMessage ? 'checked' : ''}> ${esc(t('sendRankup'))}</label>
+        </div>
+        <div class="editor-actions">
+          <button class="btn btn-sm btn-primary" type="button" data-action="thread-save" data-id="${esc(threadID)}">${esc(t('saveChanges'))}</button>
+          <button class="btn btn-sm" type="button" data-action="thread-cancel">${esc(t('cancelBtn'))}</button>
+        </div>
+      </div>
+    </td>`;
+    row.after(editor);
+  }
+
+  async function loadCommands() {
+    const data = await api('/api/commands');
+    const q = $('cmdSearch').value.trim().toLowerCase();
+    const list = (data.commands || []).filter((c) =>
+      c.name.toLowerCase().includes(q) ||
+      (c.category || '').toLowerCase().includes(q) ||
+      (c.aliases || []).some((a) => a.toLowerCase().includes(q)));
+    $('commandsBody').innerHTML = list.length ? list.map((c) => `
+      <tr>
+        <td><span class="mono">/${esc(c.name)}</span>${(c.aliases || []).length ? ` <span class="muted mono" style="font-size:11px">(${c.aliases.map(esc).join(', ')})</span>` : ''}</td>
+        <td class="muted">${esc(catLabel(c.category || '-'))}</td>
+        <td class="mono">${esc(c.role)}</td>
+        <td class="mono">${esc(c.countDown)}s</td>
+        <td><span class="pill ${c.banned ? 'off' : 'on'}">${esc(c.banned ? t('disabledPill') : t('enabledPill'))}</span></td>
+        <td><button class="btn btn-sm" type="button" data-action="cmd-toggle" data-id="${esc(c.name)}" data-banned="${c.banned ? '0' : '1'}">${esc(c.banned ? t('enableBtn') : t('disableBtn'))}</button></td>
+      </tr>`).join('') : '<tr><td colspan="6" class="empty-cell">' + esc(t('noCommandsMatch')) + '</td></tr>';
+  }
+
+  async function loadGban() {
+    const data = await api('/api/gban');
+    const banned = data.banned || [];
+    $('gbanBody').innerHTML = banned.length ? banned.map((b) => `
+      <tr>
+        <td class="mono">${esc(b.userId)}</td>
+        <td>${esc(b.reason || '-')}</td>
+        <td class="mono muted">${esc(b.banTime || '-')}</td>
+        <td><button class="btn btn-sm btn-danger" type="button" data-action="gban-remove" data-id="${esc(b.userId)}">${esc(t('removeBtn'))}</button></td>
+      </tr>`).join('') : '<tr><td colspan="4" class="empty-cell">' + esc(t('noGbans')) + '</td></tr>';
+  }
+
+  async function loadConfig() {
+    const data = await api('/api/config');
+    $('configView').textContent = JSON.stringify(data.config || {}, null, 2);
+  }
+
+  async function refreshAll() {
+    const jobs = [loadStats(), loadTopCommands(), loadUsers(), loadCommands(), loadGban(), loadConfig()];
+    if (!state.editingThreadId) jobs.push(loadThreads());
+    const results = await Promise.allSettled(jobs);
+    const failed = results.find((r) => r.status === 'rejected');
+    if (failed) showAlert(t('someDataFailed', failed.reason.message));
+  }
+
+  async function postAction(url, body) {
+    try {
+      await api(url, { method: 'POST', body: JSON.stringify(body) });
+      await refreshAll();
+      return true;
+    } catch (err) {
+      showAlert(err.message);
+      return false;
+    }
+  }
+
+  document.querySelectorAll('[data-lang]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      LANG = btn.dataset.lang;
+      localStorage.setItem('telebot-lang', LANG);
+      applyI18n();
+      if (!$('appView').classList.contains('hidden')) await refreshAll();
+      $('statusText').textContent = t('liveUptime', fmtUptime(uptimeBase + Math.floor((Date.now() - uptimeStamp) / 1000)));
+    });
+  });
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('loginError').classList.remove('show');
+    try {
+      await api('/api/login', { method: 'POST', body: JSON.stringify({ password: $('loginPassword').value }) });
+      setAuthed(true);
+      startTick();
+      await refreshAll();
+    } catch (err) {
+      $('loginError').textContent = err.message;
+      $('loginError').classList.add('show');
+    }
+  });
+  $('logoutBtn').addEventListener('click', async () => {
+    await api('/api/logout', { method: 'POST' }).catch(() => {});
+    setAuthed(false);
+  });
+  $('restartBtn').addEventListener('click', async () => {
+    if (!confirm(t('restartConfirm'))) return;
+    try { await api('/api/restart', { method: 'POST' }); } catch (err) { showAlert(err.message); }
+  });
+
+  $('userSearchForm').addEventListener('submit', (e) => { e.preventDefault(); state.userQ = $('userSearch').value; state.userPage = 1; loadUsers(); });
+  $('threadSearchForm').addEventListener('submit', (e) => { e.preventDefault(); state.threadQ = $('threadSearch').value; state.threadPage = 1; state.editingThreadId = null; loadThreads(); });
+  $('cmdSearch').addEventListener('input', loadCommands);
+  $('userPrev').addEventListener('click', () => { state.userPage = Math.max(1, state.userPage - 1); loadUsers(); });
+  $('userNext').addEventListener('click', () => { state.userPage++; loadUsers(); });
+  $('threadPrev').addEventListener('click', () => { state.threadPage = Math.max(1, state.threadPage - 1); state.editingThreadId = null; loadThreads(); });
+  $('threadNext').addEventListener('click', () => { state.threadPage++; state.editingThreadId = null; loadThreads(); });
+
+  $('gbanForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const userId = $('gbanId').value.trim();
+    if (!userId) return showAlert(t('enterUserIdAlert'));
+    try {
+      await api('/api/gban', { method: 'POST', body: JSON.stringify({ userId, reason: $('gbanReason').value.trim(), action: 'ban' }) });
+      $('gbanId').value = '';
+      $('gbanReason').value = '';
+      await loadGban();
+    } catch (err) { showAlert(err.message); }
+  });
+
+  document.addEventListener('click', async (e) => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const action = el.dataset.action;
+    const id = el.dataset.id;
+    if (action === 'user-toggle') await postAction('/api/users/' + encodeURIComponent(id), { action: el.dataset.mode });
+    else if (action === 'thread-toggle') await postAction('/api/threads/' + encodeURIComponent(id), { action: el.dataset.mode });
+    else if (action === 'cmd-toggle') await postAction('/api/commands/' + encodeURIComponent(id), { banned: el.dataset.banned === '1' });
+    else if (action === 'gban-remove') {
+      if (!confirm(t('removeGbanConfirm', id))) return;
+      try {
+        await api('/api/gban', { method: 'POST', body: JSON.stringify({ userId: id, action: 'unban' }) });
+        await loadGban();
+      } catch (err) { showAlert(err.message); }
+    }
+    else if (action === 'thread-edit') {
+      try { await openThreadEditor(id); } catch (err) { showAlert(err.message); }
+    }
+    else if (action === 'thread-cancel') {
+      state.editingThreadId = null;
+      document.querySelectorAll('tr.editor-row').forEach((row) => row.remove());
+    }
+    else if (action === 'thread-save') {
+      const ok = await postAction('/api/threads/' + encodeURIComponent(id), {
+        welcomeMessage: $('edWelcome').value,
+        leaveMessage: $('edLeave').value,
+        rankupMessage: $('edRankup').value,
+        sendWelcomeMessage: $('edSendWelcome').checked,
+        sendLeaveMessage: $('edSendLeave').checked,
+        sendRankupMessage: $('edSendRankup').checked
+      });
+      if (ok) state.editingThreadId = null;
+    }
+  });
+
+  applyI18n();
+  (async () => {
+    try {
+      const me = await api('/api/me');
+      if (me.authed) {
+        setAuthed(true);
+        startTick();
+        await refreshAll();
+        setInterval(() => { if (!document.hidden) refreshAll(); }, 30000);
+      } else {
+        setAuthed(false);
+      }
+    } catch {
+      setAuthed(false);
+    }
+  })();
+</script>
+</body>
+</html>

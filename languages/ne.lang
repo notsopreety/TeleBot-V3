@@ -1,0 +1,52 @@
+# TeleBot-V3 system language file (ne)
+# handlerEvents
+handlerEvents.commandNotFound=❌ "%1" आदेश भेटिएन। आदेश सूची हेर्न %2help टाइप गर्नुहोस्।
+handlerEvents.commandNotFound2=❌ प्रिफिक्स %1 पछि आदेश लेख्नुहोस्। आदेश सूची हेर्न %1help टाइप गर्नुहोस्।
+handlerEvents.commandSyntaxError=⚠️ सिन्ट्याक्स त्रुटि! प्रयोग: %1%2
+handlerEvents.waitingForCommand=⏳ यो आदेश फेरि प्रयोग गर्नु अघि %1 सेकेन्ड प्रतीक्षा गर्नुहोस्।
+handlerEvents.onlyAdmin=❌ यो समूहका प्रशासकहरूले मात्र "%1" आदेश प्रयोग गर्न सक्छन्।
+handlerEvents.onlyAdminBot2=❌ यो आदेश "%1" बट प्रशासकहरूले मात्र प्रयोग गर्न सक्छन्।
+handlerEvents.onlyAdminToUseOnReply=❌ "%1" आदेशको जवाफ सुविधा समूह प्रशासकहरूले मात्र प्रयोग गर्न सक्छन्।
+handlerEvents.onlyAdminBot2ToUseOnReply=❌ "%1" आदेशको जवाफ सुविधा बट प्रशासकहरूले मात्र प्रयोग गर्न सक्छन्।
+handlerEvents.onlyAdminToUseOnReaction=❌ "%1" आदेशको प्रतिक्रिया सुविधा समूह प्रशासकहरूले मात्र प्रयोग गर्न सक्छन्।
+handlerEvents.onlyAdminBot2ToUseOnReaction=❌ "%1" आदेशको प्रतिक्रिया सुविधा बट प्रशासकहरूले मात्र प्रयोग गर्न सक्छन्।
+handlerEvents.onlyAdminBox=❌ यो च्याट प्रशासकहरूको लागि मात्र सेट गरिएको छ। कृपया समूह प्रशासकलाई सम्पर्क गर्नुहोस्।
+handlerEvents.onlyAdminBot=❌ बट हाल प्रशासक-मात्र मोडमा छ।
+handlerEvents.userBanned=⛔ तपाईंलाई यो बट प्रयोग गर्न रोक लगाइएको छ।\nकारण: %1\nमिति: %2\nतपाईंको आईडी: %3
+handlerEvents.threadBanned=⛔ यो च्याटलाई बट प्रयोग गर्न रोक लगाइएको छ।\nकारण: %1\nमिति: %2\nच्याट आईडी: %3
+handlerEvents.commandBanned=⛔ "%1" आदेश हाल बट मालिकद्वारा असक्षम पारिएको छ।
+handlerEvents.errorOccurred=❌ %1 मा "%2" आदेश चलाउँदा त्रुटि भयो:\n%3
+handlerEvents.errorOccurred2=❌ %1 मा "%2" चलाउँदा त्रुटि भयो:\n%3
+handlerEvents.cannotFindCommandName=❌ यो जवाफ वा प्रतिक्रियाको लागि आदेश नाम फेला परेन।
+handlerEvents.cannotFindCommand=❌ "%1" आदेश भेटिएन। यो हटाइएको हुन सक्छ।
+handlerEvents.notForYou=⛔ यो तपाईंको लागि होइन। यो सुरु गर्ने प्रयोगकर्ता (वा सहभागीहरू) ले मात्र प्रयोग गर्न सक्छन्।
+
+# loadData
+loadData.loadThreadDataSuccess=सफलतापूर्वक %1 समूहको डाटा लोड गरियो!
+loadData.loadUserDataSuccess=सफलतापूर्वक %1 प्रयोगकर्ताको डाटा लोड गरियो!
+
+# loadScripts
+loadScripts.loadScriptsError=%1 फाइलहरू लोड गर्दा त्रुटि भयो:
+
+# autoRestart
+TeleBot.autoRestart1=बट %1 मा स्वतः पुनः सुरु हुनेछ
+TeleBot.autoRestart2=बट क्रोन कार्यद्वारा स्वतः पुनः सुरु हुनेछ: %1
+
+# autoUptime
+autoUptime.autoUptimeTurnedOn=स्वतः अपटाइम सक्षम छ: %1
+
+# custom
+custom.refreshedFb_dtsg=सेसन सफलतापूर्वक रिफ्रेस गरियो
+custom.refreshedFb_dtsgError=सेसन रिफ्रेस गर्दा त्रुटि भयो
+
+# handlerCheckData
+handlerCheckData.cantCreateThread=थ्रेड %1 सिर्जना गर्न सकिएन
+handlerCheckData.cantCreateUser=प्रयोगकर्ता %1 सिर्जना गर्न सकिएन
+
+# indexController
+indexController.connectingMongoDB=MongoDB जडान हुँदैछ...
+indexController.connectMongoDBSuccess=MongoDB मा सफलतापूर्वक जडान भयो
+indexController.connectMongoDBError=MongoDB मा जडान गर्न सकिएन
+indexController.connectingMySQL=SQLite जडान हुँदैछ...
+indexController.connectMySQLSuccess=SQLite मा सफलतापूर्वक जडान भयो
+indexController.connectMySQLError=SQLite मा जडान गर्न सकिएन

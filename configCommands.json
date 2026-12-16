@@ -1,0 +1,39 @@
+{
+	"commandBanned": {},
+	"envGlobal": {},
+	"envCommands": {
+		"daily": {
+			"rewardFirstDay": {
+				"coin": 100,
+				"exp": 10
+			}
+		},
+		"rank": {
+			"deltaNext": 5
+		},
+		"rankup": {
+			"deltaNext": 5
+		},
+		"notification": {
+			"delayPerChat": 250
+		},
+		"appstore": {
+			"limitResult": 3
+		},
+		"warn": {
+			"maxWarn": 3
+		},
+		"badwords": {
+			"action": "delete",
+			"warn": true
+		},
+		"duckai": {
+			"systemPrompt": "You are a helpful Telegram group assistant. Keep replies short and clear."
+		}
+	},
+	"envEvents": {
+		"logsbot": {
+			"allow": true
+		}
+	}
+}

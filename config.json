@@ -1,0 +1,111 @@
+{
+	"telegramBotToken": "YOUR_TELEGRAM_BOT_TOKEN",
+	"botName": "TeleBot",
+	"copyrightMark": "[ 🤖 | TeleBot-V3 ]",
+	"prefix": "/",
+	"language": "en",
+	"timeZone": "UTC",
+	"adminBot": ["5947023314"],
+	"antiInbox": false,
+	"adminOnly": {
+		"enable": false,
+		"ignoreCommand": []
+	},
+	"whiteListMode": {
+		"enable": false,
+		"whiteListIds": []
+	},
+	"whiteListModeThread": {
+		"enable": false,
+		"whiteListThreadIds": []
+	},
+	"database": {
+		"type": "json",
+		"notes": "type: json or sqlite. sqlite uses the built-in node:sqlite module (Node >= 22.5) and falls back to json when unavailable."
+	},
+	"hideNotiMessage": {
+		"commandNotFound": false,
+		"adminOnly": false,
+		"threadBanned": false,
+		"userBanned": false,
+		"needRoleToUseCmd": false,
+		"needRoleToUseCmdOnReply": false,
+		"needRoleToUseCmdOnReaction": false
+	},
+	"logEvents": {
+		"disableAll": false,
+		"detailedChatLog": true,
+		"notesDetailedChatLog": "When true, every incoming update is logged as raw JSON instead of the compact one-line summary.",
+		"message": true,
+		"message_reaction": true,
+		"callback_query": true,
+		"event": true,
+		"edited_message": true
+	},
+	"dashBoard": {
+		"enable": true,
+		"port": 3001,
+		"password": "change-me",
+		"notes": "Set a long random password. The dashboard is exposed on dashBoard.port."
+	},
+	"serverUptime": {
+		"enable": true,
+		"port": 3001,
+		"notes": "Shares the dashboard express server when dashBoard.enable is true."
+	},
+	"autoRestart": {
+		"time": null,
+		"notes": "Milliseconds, or a cron expression. Example: 86400000 or \"0 4 * * *\". null disables."
+	},
+	"autoUptime": {
+		"enable": false,
+		"timeInterval": 180,
+		"url": ""
+	},
+	"autoLoadScripts": {
+		"enable": false,
+		"ignoreCmds": "",
+		"ignoreEvents": ""
+	},
+	"optionsTelegram": {
+		"parseMode": "Markdown",
+		"skipBacklogOnStart": true,
+		"notesSkipBacklog": "When true (default), updates received while the bot was offline are discarded on startup instead of being replayed.",
+		"notesParseMode": "Default parse_mode for text messages (Markdown, MarkdownV2, HTML, or null for plain). Messages Telegram rejects are automatically resent as plain text.",
+		"allowedUpdates": [
+			"message",
+			"edited_message",
+			"channel_post",
+			"edited_channel_post",
+			"callback_query",
+			"inline_query",
+			"message_reaction",
+			"chat_member",
+			"my_chat_member",
+			"chat_join_request"
+		],
+		"polling": {
+			"timeout": 30,
+			"limit": 100,
+			"retry": true
+		},
+		"transport": {
+			"timeoutMs": 300000,
+			"maxRetries": 2,
+			"retryBackoffMs": 300,
+			"notes": "Passed to the bot client (restart required). Optional: apiRoot, maxRetryAfterMs, rateLimit { globalPerSec, perChatPerSec, burst }"
+		},
+		"setMyCommands": true
+	},
+	"externalApis": {
+		"samirAiApiUrl": "https://api.samirbadaila.com.np/api",
+		"samirAiApiKey": "",
+		"nasaApiKey": "DEMO_KEY",
+		"notes": "samirAiApiUrl is the root of the hosted backend API (https://api.samirbadaila.com.np). Commands append paths like /ai/chat, /download/tiktok, /patro/detailed. samirAiApiKey is sent as a Bearer header when set."
+	},
+	"gban": {
+		"enable": false,
+		"url": "",
+		"notes": "Optional JSON array of { userId, reason, banTime, proof }."
+	}
+}

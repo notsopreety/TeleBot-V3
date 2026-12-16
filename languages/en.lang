@@ -1,0 +1,52 @@
+# TeleBot-V3 system language file (en)
+# handlerEvents
+handlerEvents.commandNotFound=❌ Command "%1" was not found. Type %2help to view the command list.
+handlerEvents.commandNotFound2=❌ Please enter a command after the prefix %1. Type %1help to view the command list.
+handlerEvents.commandSyntaxError=⚠️ Syntax error! Usage: %1%2
+handlerEvents.waitingForCommand=⏳ Please wait %1 second(s) before using this command again.
+handlerEvents.onlyAdmin=❌ Only group administrators can use the command "%1".
+handlerEvents.onlyAdminBot2=❌ Only bot administrators can use the command "%1".
+handlerEvents.onlyAdminToUseOnReply=❌ Only group administrators can use the reply feature of the command "%1".
+handlerEvents.onlyAdminBot2ToUseOnReply=❌ Only bot administrators can use the reply feature of the command "%1".
+handlerEvents.onlyAdminToUseOnReaction=❌ Only group administrators can use the reaction feature of the command "%1".
+handlerEvents.onlyAdminBot2ToUseOnReaction=❌ Only bot administrators can use the reaction feature of the command "%1".
+handlerEvents.onlyAdminBox=❌ This chat is set to administrators only. Please contact a group administrator.
+handlerEvents.onlyAdminBot=❌ The bot is currently in administrator-only mode.
+handlerEvents.userBanned=⛔ You are banned from using this bot.\nReason: %1\nDate: %2\nYour ID: %3
+handlerEvents.threadBanned=⛔ This chat is banned from using the bot.\nReason: %1\nDate: %2\nChat ID: %3
+handlerEvents.commandBanned=⛔ The command "%1" is currently disabled by the bot owner.
+handlerEvents.errorOccurred=❌ An error occurred while running command "%2" at %1:\n%3
+handlerEvents.errorOccurred2=❌ An error occurred at %1 while running "%2":\n%3
+handlerEvents.cannotFindCommandName=❌ Can't find the command name for this reply or reaction.
+handlerEvents.cannotFindCommand=❌ Command "%1" was not found. It may have been removed.
+handlerEvents.notForYou=⛔ This isn't for you. Only the user who started it (or joined participants) can use it.
+
+# loadData
+loadData.loadThreadDataSuccess=Loaded %1 group's data successfully!
+loadData.loadUserDataSuccess=Loaded %1 user's data successfully!
+
+# loadScripts
+loadScripts.loadScriptsError=The %1 files have an error during loading:
+
+# autoRestart
+TeleBot.autoRestart1=Bot will auto restart in %1
+TeleBot.autoRestart2=Bot will auto restart by cron job: %1
+
+# autoUptime
+autoUptime.autoUptimeTurnedOn=Auto uptime enabled: %1
+
+# custom
+custom.refreshedFb_dtsg=Refreshed session successfully
+custom.refreshedFb_dtsgError=An error occurred when refreshing the session
+
+# handlerCheckData
+handlerCheckData.cantCreateThread=Can't create thread %1
+handlerCheckData.cantCreateUser=Can't create user %1
+
+# indexController
+indexController.connectingMongoDB=Connecting MongoDB...
+indexController.connectMongoDBSuccess=Connected to MongoDB successfully
+indexController.connectMongoDBError=Can't connect to MongoDB
+indexController.connectingMySQL=Connecting SQLite...
+indexController.connectMySQLSuccess=Connected to SQLite successfully
+indexController.connectMySQLError=Can't connect to SQLite
