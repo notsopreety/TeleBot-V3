@@ -168,6 +168,7 @@ module.exports = {
 		if (source) rows.push([{ text: getLang("openSource"), url: source }]);
 
 		let sent = false;
+	// source button provided below; caption no longer shows raw URL
 		try {
 			await message.send({
 				body: caption,

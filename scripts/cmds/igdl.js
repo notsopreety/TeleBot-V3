@@ -71,7 +71,7 @@ function buildCaption(data) {
 	const credit = name || username
 		? `👤 ${[name, username ? `(@${username})` : ""].filter(Boolean).join(" ")}`
 		: "";
-	const footer = [credit, data?.originalUrl ? `🔗 ${data.originalUrl}` : ""].filter(Boolean).join("\n");
+const footer = [credit].filter(Boolean).join("\n");
 	return footer ? (text ? `${text}\n\n${footer}` : footer) : text;
 }
 
