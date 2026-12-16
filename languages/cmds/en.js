@@ -1039,7 +1039,15 @@ module.exports = {
 			"noMedia": "⚠️ | No media could be extracted from that link. Make sure the post is public.",
 			"failed": "❌ | Failed to download the Facebook video. Please try again later.",
 			"rateLimited": "⚠️ | Too many requests right now. Please wait a moment and try again.",
-			"linksTitle": "📥 | Download links:\n%1"
+			"linksTitle": "📥 | Download links:\n%1",
+			"typeVideo": "🎬 Video",
+			"typePhoto": "🖼️ Photo",
+			"qualityLine": "Quality: %1",
+			"downloadBtn": "⬇️ %1",
+			"openSource": "🔗 Open on Facebook",
+			"sentToast": "Sent!",
+			"sendFailed": "Couldn't send this media.",
+			"linkFallback": "⚠️ Couldn't upload the media. Direct link:\n%1"
 		}
 	},
 	"tikdl": {

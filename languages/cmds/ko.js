@@ -1039,7 +1039,15 @@ module.exports = {
 			"noMedia": "⚠️ | 해당 링크에서 미디어를 추출할 수 없습니다. 게시물이 공개 상태인지 확인해 주세요.",
 			"failed": "❌ | 페이스북 동영상 다운로드에 실패했습니다. 나중에 다시 시도해 주세요.",
 			"rateLimited": "⚠️ | 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
-			"linksTitle": "📥 | 다운로드 링크:\n%1"
+			"linksTitle": "📥 | 다운로드 링크:\n%1",
+			"typeVideo": "🎬 동영상",
+			"typePhoto": "🖼️ 사진",
+			"qualityLine": "화질: %1",
+			"downloadBtn": "⬇️ %1",
+			"openSource": "🔗 Facebook에서 열기",
+			"sentToast": "전송됨!",
+			"sendFailed": "이 미디어를 보내지 못했습니다.",
+			"linkFallback": "⚠️ 미디어를 업로드하지 못했습니다. 직접 링크:\n%1"
 		}
 	},
 	"tikdl": {
